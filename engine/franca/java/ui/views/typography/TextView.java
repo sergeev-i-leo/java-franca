@@ -32,14 +32,12 @@ public class TextView extends View {
 
   @Override
   public void prepare(Device device, Painter painter, int availableWidth, int availableHeight, int zoomPercentage) {
-
     lettersViews.clear();
 
     width = 0;
     height = 0;
 
     if (textBlock == null) {
-      setReadiness(1);
       return;
     }
 
