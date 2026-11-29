@@ -9,9 +9,6 @@ import franca.java.data.blocks.typography.ParagraphBlock;
 import franca.java.data.blocks.typography.TextBlock;
 import franca.java.ui.Device;
 import franca.java.ui.Painter;
-import franca.java.ui.views.table.TableCellView;
-import franca.java.ui.views.table.TableView;
-import franca.java.ui.views.typography.TextView;
 
 public class GroupView extends View {
 
