@@ -11,6 +11,6 @@ public class LettersView extends View {
 
   @Override
   public void paint(Device device, Painter painter, int painterX, int painterY, int zoomPercentage) {
-    painter.paintText(letters, painterX + left, painterY + top, textStyle.fontName, textStyle.fontWeight, textStyle.fontStyle, textStyle.color, zoomPercentage);
+    painter.paintText(letters, painterX + left, painterY + top, textStyle.fontName, textStyle.bold, textStyle.italic, textStyle.underline, textStyle.color, zoomPercentage);
   }
 }
