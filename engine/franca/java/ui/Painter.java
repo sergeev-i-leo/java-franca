@@ -28,11 +28,11 @@ public class Painter {
     currentTextStyle = textStyle;
   }
 
-  public int calculateTextWidth(String text, String fontName, String fontWeight, String fontStyle, int zoomPercentage) {
+  public int calculateTextWidth(String text, String fontName, boolean bold, boolean italic, int zoomPercentage) {
     return 0;
   }
 
-  public int calculateFontHeight(String fontName, String fontWeight, String fontStyle, int zoomPercentage) {
+  public int calculateFontHeight(String fontName, boolean bold, boolean italic, int zoomPercentage) {
     return 0;
   }
 

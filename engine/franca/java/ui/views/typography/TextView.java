@@ -43,35 +43,7 @@ public class TextView extends View {
 
     textStyle.fontName = textBlock.flavouredStyleJsonObject.getStringValue("font-name");
 
-    ArrayList<Block> blocks = textBlock.getInnerBlocks();
-
-    ArrayList<FormatItem> formatItems = new ArrayList<>();
-
-    for (int i = 0; i < blocks.size(); i++) {
-      Block block = blocks.get(i);
-      if (!(block instanceof LettersBlock)) {
-        continue;
-      }
-
-      LettersBlock lettersBlock = (LettersBlock) block;
-      FormatItem formatItem = new FormatItem(lettersBlock);
-      formatItems.add(formatItem);
-
-      formatItem.fontName = lettersBlock.flavouredStyleJsonObject.getStringValue("font-name");
-      if (formatItem.fontName == null) {
-        formatItem.fontName = textStyle.fontName;
-      }
-      formatItem.fontWeight = lettersBlock.styleJsonObject.getStringValue("font-weight");
-      if (formatItem.fontWeight == null) {
-        formatItem.fontWeight = textStyle.fontWeight;
-      }
-      formatItem.fontStyle = lettersBlock.flavouredStyleJsonObject.getStringValue("font-style");
-      if (formatItem.fontStyle == null) {
-        formatItem.fontStyle = textStyle.fontStyle;
-      }
-      formatItem.width = painter.calculateTextWidth(lettersBlock.letters, formatItem.fontName, formatItem.fontWeight, formatItem.fontStyle, zoomPercentage);
-      formatItem.fontHeight = painter.calculateFontHeight(formatItem.fontName, formatItem.fontWeight, formatItem.fontStyle, zoomPercentage);
-    }
+    ArrayList<FormatItem> formatItems = buildFormatItems(painter, zoomPercentage);
 
     lettersViews.clear();
 
@@ -139,11 +111,53 @@ public class TextView extends View {
     height += paddingBottom;
   }
 
+  public ArrayList<FormatItem> buildFormatItems(Painter painter, int zoomPercentage) {
+    ArrayList<FormatItem> formatItems = new ArrayList<>();
+
+    for (int i = 0; i < textBlock.getInnerBlocks().size(); i++) {
+      Block block = textBlock.getInnerBlock(i);
+      if (!(block instanceof LettersBlock)) {
+        continue;
+      }
+
+      LettersBlock lettersBlock = (LettersBlock) block;
+      FormatItem formatItem = new FormatItem(lettersBlock);
+      formatItems.add(formatItem);
+
+      formatItem.fontName = lettersBlock.flavouredStyleJsonObject.getStringValue("font-name");
+      if (formatItem.fontName == null) {
+        formatItem.fontName = textStyle.fontName;
+      }
+      String fontWeight = lettersBlock.styleJsonObject.getStringValue("font-weight");
+      if ((fontWeight != null) && (fontWeight.equals("700"))) {
+        formatItem.bold = true;
+      } else {
+        formatItem.bold = textStyle.bold;
+      }
+      String fontStyle = lettersBlock.styleJsonObject.getStringValue("font-style");
+      if ((fontStyle != null) && (fontStyle.equals("italic"))) {
+        formatItem.italic = true;
+      } else {
+        formatItem.italic = textStyle.italic;
+      }
+      String textDecoration = lettersBlock.styleJsonObject.getStringValue("textDecoration");
+      if ((textDecoration != null) && (textDecoration.equals("underline"))) {
+        formatItem.underline = true;
+      } else {
+        formatItem.underline = textStyle.underline;
+      }
+      formatItem.width = painter.calculateTextWidth(lettersBlock.letters, formatItem.fontName, formatItem.bold, formatItem.italic, zoomPercentage);
+      formatItem.fontHeight = painter.calculateFontHeight(formatItem.fontName, formatItem.bold, formatItem.italic, zoomPercentage);
+    }
+    return formatItems;
+  }
+
   public void buildLettersViews(ArrayList<FormatItem> formatItems, int i0, int i1) {
     FormatItem formatItem = formatItems.get(i0);
     String fontName = formatItem.fontName;
-    String fontWeight = formatItem.fontWeight;
-    String fontStyle = formatItem.fontStyle;
+    boolean bold = formatItem.bold;
+    boolean italic = formatItem.italic;
+    boolean underline = formatItem.underline;
     int color = formatItem.color;
     int fontHeight = formatItem.fontHeight;
 
@@ -166,18 +180,13 @@ public class TextView extends View {
       } else if ((formatItem.fontName != null) || (fontName != null)) {
         formatChanged = true;
       }
-      if ((formatItem.fontWeight != null) && (fontWeight != null)) {
-        if (!formatItem.fontWeight.equals(fontWeight)) {
-          formatChanged = true;
-        }
-      } else if ((formatItem.fontWeight != null) || (fontWeight != null)) {
+      if (formatItem.bold != bold) {
         formatChanged = true;
       }
-      if ((formatItem.fontStyle != null) && (fontStyle != null)) {
-        if (!formatItem.fontStyle.equals(fontStyle)) {
-          formatChanged = true;
-        }
-      } else if ((formatItem.fontStyle != null) || (fontStyle != null)) {
+      if (formatItem.italic != italic) {
+        formatChanged = true;
+      }
+      if (formatItem.underline != underline) {
         formatChanged = true;
       }
       if (formatItem.color != color) {
@@ -199,8 +208,9 @@ public class TextView extends View {
 
       lettersView.textStyle = new TextStyle();
       lettersView.textStyle.fontName = fontName;
-      lettersView.textStyle.fontWeight = fontWeight;
-      lettersView.textStyle.fontStyle = fontStyle;
+      lettersView.textStyle.bold = bold;
+      lettersView.textStyle.italic = italic;
+      lettersView.textStyle.underline = underline;
       lettersView.textStyle.color = color;
 
       x += allocatedWidth;

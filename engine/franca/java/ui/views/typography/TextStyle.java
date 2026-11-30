@@ -5,7 +5,8 @@ import franca.java.ui.Painter;
 public class TextStyle {
 
   public String fontName = null;
-  public String fontWeight = null;
-  public String fontStyle = null;
+  public boolean bold = false;
+  public boolean italic = false;
+  public boolean underline = false;
   public int color = Painter.PRIMARY_TEXT_COLOR;
 }
