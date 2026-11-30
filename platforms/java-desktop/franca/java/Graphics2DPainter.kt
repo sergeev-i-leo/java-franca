@@ -121,7 +121,7 @@ open class Graphics2DPainter(
     if (underline == true) {
       val textWidth = metrics.stringWidth(text)
       val startX = x * zoomPercentage / (PRECISION * 100)
-      val underlineY = resolvedY + metrics.descent / 2
+      val underlineY = resolvedY + metrics.descent
 
       graphics2D.drawLine(startX, underlineY, startX + textWidth, underlineY)
     }

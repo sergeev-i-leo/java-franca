@@ -119,7 +119,7 @@ class SkiaPainter(
     if (underline == true) {
       val measure = font.measureText(text)
       val startX = (x * zoomPercentage / (PRECISION * 100)).toFloat()
-      val underlineY = baselineY + metrics.descent / 2
+      val underlineY = baselineY + metrics.descent
 
       canvas.drawLine(startX, underlineY, startX + measure.width, underlineY, textPaint)
     }
