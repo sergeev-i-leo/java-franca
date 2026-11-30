@@ -13,50 +13,51 @@ class SkiaPainter(
     this.canvas = canvas
   }
 
-  override fun calculateTextWidth(text: String?, fontName: String?, fontWeight: String?, fontStyle: String?, zoomPercentage: Int): Int {
+  override fun calculateTextWidth(text: String?, fontName: String?, bold: Boolean?, italic: Boolean?, zoomPercentage: Int): Int {
     if (text == null) {
       return 0
     }
 
     var resolvedFontName = fontName
-    var resolvedFontWeight = fontWeight
-    var resolvedFontStyle = fontName;
+    var resolvedFontBold = bold
+    var resolvedFontItalic = italic
     if (currentTextStyle != null) {
       if (resolvedFontName == null) {
         resolvedFontName = currentTextStyle.fontName
       }
-      if (resolvedFontWeight == null) {
-        resolvedFontWeight = currentTextStyle.fontWeight
+      if (bold == null) {
+        resolvedFontBold = currentTextStyle.bold
       }
-      if (resolvedFontStyle == null) {
-        resolvedFontStyle = currentTextStyle.fontStyle
+      if (resolvedFontItalic == null) {
+        resolvedFontItalic = currentTextStyle.italic
       }
     }
 
-    val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontWeight, resolvedFontStyle, 0)
+    val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, 0)
     if (zoomPercentage == 100) {
       return font.measureTextWidth(text).toInt()
     }
     return (font.measureTextWidth(text) * zoomPercentage / 100).toInt();
   }
 
-  override fun calculateFontHeight(fontName: String?, fontWeight: String?, fontStyle: String?, zoomPercentage: Int): Int {
+  override fun calculateFontHeight(fontName: String?, bold: Boolean?, italic: Boolean?, zoomPercentage: Int): Int {
+
     var resolvedFontName = fontName
-    var resolvedFontWeight = fontWeight
-    var resolvedFontStyle = fontName;
+    var resolvedFontBold = bold
+    var resolvedFontItalic = italic
     if (currentTextStyle != null) {
       if (resolvedFontName == null) {
         resolvedFontName = currentTextStyle.fontName
       }
-      if (resolvedFontWeight == null) {
-        resolvedFontWeight = currentTextStyle.fontWeight
+      if (bold == null) {
+        resolvedFontBold = currentTextStyle.bold
       }
-      if (resolvedFontStyle == null) {
-        resolvedFontStyle = currentTextStyle.fontStyle
+      if (resolvedFontItalic == null) {
+        resolvedFontItalic = currentTextStyle.italic
       }
     }
 
-    val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontWeight, resolvedFontStyle, 0)
+    val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, 0)
     if (zoomPercentage == 100) {
       return font.metrics.height.toInt()
     }
@@ -83,22 +84,23 @@ class SkiaPainter(
     canvas.drawCircle(px, py, pr, paint)
   }
 
-  override fun paintText(text: String, x: Int, y: Int, fontName: String?, fontWeight: String?, fontStyle: String?, color: Int, zoomPercentage: Int) {
+  override fun paintText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, underline: Boolean?, color: Int, zoomPercentage: Int) {
     var resolvedFontName = fontName
-    var resolvedFontWeight = fontWeight
-    var resolvedFontStyle = fontName;
+    var resolvedFontBold = bold
+    var resolvedFontItalic = italic
     if (currentTextStyle != null) {
       if (resolvedFontName == null) {
         resolvedFontName = currentTextStyle.fontName
       }
-      if (resolvedFontWeight == null) {
-        resolvedFontWeight = currentTextStyle.fontWeight
+      if (resolvedFontBold == null) {
+        resolvedFontBold = currentTextStyle.bold
       }
-      if (resolvedFontStyle == null) {
-        resolvedFontStyle = currentTextStyle.fontStyle
+      if (resolvedFontItalic == null) {
+        resolvedFontItalic = currentTextStyle.italic
       }
+
     }
-    val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontWeight, resolvedFontStyle, zoomPercentage)
+    val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
 
     val withOpacity = ((color shr 24) and 0xFF) != 0
     val finalColor = if (withOpacity) {

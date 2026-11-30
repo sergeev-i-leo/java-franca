@@ -19,7 +19,7 @@ open class Graphics2DPainter(
     )
   }
 
-  override fun calculateTextWidth(text: String?, fontName: String?, bold: Boolean, italic: Boolean, zoomPercentage: Int): Int {
+  override fun calculateTextWidth(text: String?, fontName: String?, bold: Boolean?, italic: Boolean?, zoomPercentage: Int): Int {
     if (text == null) {
       return 0
     }
@@ -47,7 +47,7 @@ open class Graphics2DPainter(
     return metrics.stringWidth(text) * zoomPercentage / 100;
   }
 
-  override fun calculateFontHeight(fontName: String?, bold: Boolean, italic: Boolean, zoomPercentage: Int): Int {
+  override fun calculateFontHeight(fontName: String?, bold: Boolean?, italic: Boolean?, zoomPercentage: Int): Int {
 
     var resolvedFontName = fontName
     var resolvedFontBold = bold

@@ -51,7 +51,7 @@ open class SkiaDevice() : Device() {
     }, 0, 2, TimeUnit.MILLISECONDS)
   }
 
-  open fun resolveFont(fontName: String?, fontWeight: String?, fontStyle: String?, zoomPercentage: Int): Font {
+  open fun resolveFont(fontName: String?, bold: Boolean?, italic: Boolean?, zoomPercentage: Int): Font {
     if (zoomPercentage == 0) {
       return Font(Typeface.makeDefault(), 18f * Painter.PRECISION)
     }
