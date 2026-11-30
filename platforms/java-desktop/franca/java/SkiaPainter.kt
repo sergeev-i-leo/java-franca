@@ -115,5 +115,13 @@ class SkiaPainter(
     val metrics = font.metrics
     val baselineY = (y * zoomPercentage / (PRECISION * 100) - metrics.ascent)
     canvas.drawString(text, (x * zoomPercentage / (PRECISION * 100)).toFloat(), baselineY, font, textPaint)
+
+    if (underline == true) {
+      val measure = font.measureText(text)
+      val startX = (x * zoomPercentage / (PRECISION * 100)).toFloat()
+      val underlineY = baselineY + metrics.descent / 2
+
+      canvas.drawLine(startX, underlineY, startX + measure.width, underlineY, textPaint)
+    }
   }
 }

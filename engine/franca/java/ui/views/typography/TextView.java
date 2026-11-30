@@ -249,6 +249,13 @@ public class TextView extends View {
       lettersView.width = allocatedWidth;
       lettersView.height = fontHeight;
 
+      lettersView.textStyle = new TextStyle();
+      lettersView.textStyle.fontName = fontName;
+      lettersView.textStyle.bold = bold;
+      lettersView.textStyle.italic = italic;
+      lettersView.textStyle.underline = underline;
+      lettersView.textStyle.color = color;
+
       lineHeight = Math.max(fontHeight, lineHeight);
     }
 
