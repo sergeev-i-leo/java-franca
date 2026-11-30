@@ -140,7 +140,7 @@ public class TextView extends View {
       } else {
         formatItem.italic = textStyle.italic;
       }
-      String textDecoration = lettersBlock.styleJsonObject.getStringValue("textDecoration");
+      String textDecoration = lettersBlock.styleJsonObject.getStringValue("text-decoration");
       if ((textDecoration != null) && (textDecoration.equals("underline"))) {
         formatItem.underline = true;
       } else {

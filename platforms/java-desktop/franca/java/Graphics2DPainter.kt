@@ -117,5 +117,13 @@ open class Graphics2DPainter(
     graphics2D.color = Color(finalColor, true)
 
     graphics2D.drawString(text, x * zoomPercentage / (PRECISION * 100), resolvedY)
+
+    if (underline == true) {
+      val textWidth = metrics.stringWidth(text)
+      val startX = x * zoomPercentage / (PRECISION * 100)
+      val underlineY = resolvedY + metrics.descent / 2
+
+      graphics2D.drawLine(startX, underlineY, startX + textWidth, underlineY)
+    }
   }
 }
