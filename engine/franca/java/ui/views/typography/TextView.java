@@ -53,7 +53,7 @@ public class TextView extends View {
       lettersView.left = paddingLeft;
       lettersView.top = paddingTop;
       lettersView.letters = "";
-      lettersView.height = painter.calculateFontHeight(textStyle.fontName, textStyle.fontWeight, textStyle.fontStyle, zoomPercentage);
+      lettersView.height = painter.calculateFontHeight(textStyle.fontName, textStyle.bold, textStyle.italic, zoomPercentage);
 
       width = paddingLeft + lettersView.width + paddingRight;
       height = paddingTop + lettersView.height + paddingBottom;
@@ -155,9 +155,9 @@ public class TextView extends View {
   public void buildLettersViews(ArrayList<FormatItem> formatItems, int i0, int i1) {
     FormatItem formatItem = formatItems.get(i0);
     String fontName = formatItem.fontName;
-    boolean bold = formatItem.bold;
-    boolean italic = formatItem.italic;
-    boolean underline = formatItem.underline;
+    Boolean bold = formatItem.bold;
+    Boolean italic = formatItem.italic;
+    Boolean underline = formatItem.underline;
     int color = formatItem.color;
     int fontHeight = formatItem.fontHeight;
 
@@ -180,13 +180,25 @@ public class TextView extends View {
       } else if ((formatItem.fontName != null) || (fontName != null)) {
         formatChanged = true;
       }
-      if (formatItem.bold != bold) {
+      if ((formatItem.bold != null) && (bold != null)) {
+        if (formatItem.bold != bold) {
+          formatChanged = true;
+        }
+      } else if ((formatItem.bold != null) || (bold != null)) {
         formatChanged = true;
       }
-      if (formatItem.italic != italic) {
+      if ((formatItem.italic != null) && (italic != null)) {
+        if (formatItem.italic != italic) {
+          formatChanged = true;
+        }
+      } else if ((formatItem.italic != null) || (italic != null)) {
         formatChanged = true;
       }
-      if (formatItem.underline != underline) {
+      if ((formatItem.underline != null) && (underline != null)) {
+        if (formatItem.underline != underline) {
+          formatChanged = true;
+        }
+      } else if ((formatItem.underline != null) || (underline != null)) {
         formatChanged = true;
       }
       if (formatItem.color != color) {
@@ -220,8 +232,9 @@ public class TextView extends View {
       bufferedString.appendString(formatItem.lettersBlock.letters);
 
       fontName = formatItem.fontName;
-      fontWeight = formatItem.fontWeight;
-      fontStyle = formatItem.fontStyle;
+      bold = formatItem.bold;
+      italic = formatItem.italic;
+      underline = formatItem.underline;
       color = formatItem.color;
       fontHeight = formatItem.fontHeight;
     }

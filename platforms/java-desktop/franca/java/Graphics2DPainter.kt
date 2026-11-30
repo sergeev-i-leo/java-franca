@@ -19,19 +19,19 @@ open class Graphics2DPainter(
     )
   }
 
-  override fun calculateTextWidth(text: String?, fontName: String?, fontWeight: String?, fontStyle: String?, zoomPercentage: Int): Int {
+  override fun calculateTextWidth(text: String?, fontName: String?, bold: Boolean, italic: Boolean, zoomPercentage: Int): Int {
     if (text == null) {
       return 0
     }
 
     var resolvedFontName = fontName
-    var resolvedFontWeight = fontWeight
-    var resolvedFontStyle = fontName;
+    var resolvedFontBold = bold
+    var resolvedFontItalic = italic
     if (currentTextStyle != null) {
       if (resolvedFontName == null) {
         resolvedFontName = currentTextStyle.fontName
       }
-      if (resolvedFontWeight == null) {
+      if (bold == null) {
         resolvedFontWeight = currentTextStyle.fontWeight
       }
       if (resolvedFontStyle == null) {
