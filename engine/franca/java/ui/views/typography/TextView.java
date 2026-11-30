@@ -43,7 +43,7 @@ public class TextView extends View {
 
     textStyle.fontName = textBlock.flavouredStyleJsonObject.getStringValue("font-name");
 
-    ArrayList<FormatItem> formatItems = buildFormatItems(painter, zoomPercentage);
+    ArrayList<FormatItem> formatItems = buildFormatItems(painter, zoomPercentage, availableWidth - paddingLeft - paddingRight);
 
     lettersViews.clear();
 
@@ -111,7 +111,7 @@ public class TextView extends View {
     height += paddingBottom;
   }
 
-  public ArrayList<FormatItem> buildFormatItems(Painter painter, int zoomPercentage) {
+  public ArrayList<FormatItem> buildFormatItems(Painter painter, int zoomPercentage, int availableWidth) {
     ArrayList<FormatItem> formatItems = new ArrayList<>();
 
     for (int i = 0; i < textBlock.getInnerBlocks().size(); i++) {
@@ -276,6 +276,8 @@ class FormatItem extends TextStyle {
   LettersBlock lettersBlock;
   int width = 0;
   int fontHeight = 0;
+  boolean formatChanged = false;
+  boolean skipLine = false;
 
   FormatItem(LettersBlock lettersBlock) {
     this.lettersBlock = lettersBlock;

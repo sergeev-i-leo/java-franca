@@ -92,6 +92,7 @@ open class Graphics2DPainter(
     var resolvedFontName = fontName
     var resolvedFontBold = bold
     var resolvedFontItalic = italic
+    var resolvedColor = color;
     if (currentTextStyle != null) {
       if (resolvedFontName == null) {
         resolvedFontName = currentTextStyle.fontName
@@ -102,19 +103,22 @@ open class Graphics2DPainter(
       if (resolvedFontItalic == null) {
         resolvedFontItalic = currentTextStyle.italic
       }
+      if (resolvedColor == 0) {
+        resolvedColor = currentTextStyle.color
+      }
     }
     val resolvedFont = graphics2DDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
     graphics2D.font = resolvedFont
     val metrics = graphics2D.getFontMetrics(resolvedFont)
     val resolvedY = (y * zoomPercentage / (PRECISION * 100) + metrics.ascent)
 
-    val withOpacity = ((color shr 24) and 0xFF) != 0
-    val finalColor = if (withOpacity) {
-      color
+    val withOpacity = ((resolvedColor shr 24) and 0xFF) != 0
+    resolvedColor = if (withOpacity) {
+      resolvedColor
     } else {
-      (currentOpacity shl 24) or (color and 0x00FFFFFF)
+      (currentOpacity shl 24) or (resolvedColor and 0x00FFFFFF)
     }
-    graphics2D.color = Color(finalColor, true)
+    graphics2D.color = Color(resolvedColor, true)
 
     graphics2D.drawString(text, x * zoomPercentage / (PRECISION * 100), resolvedY)
 
