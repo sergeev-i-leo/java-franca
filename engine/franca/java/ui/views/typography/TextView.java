@@ -201,7 +201,7 @@ public class TextView extends View {
         continue;
       }
 
-      availableWidth += formatItem.width;
+      accumulatedWidth += formatItem.width;
       i0++;
     }
     if (accumulatedWidth > availableWidth) {
