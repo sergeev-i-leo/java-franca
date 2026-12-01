@@ -65,7 +65,8 @@ public class TextView extends View {
     int viewsLeft = paddingLeft;
     int viewsTop = paddingTop;
     int i0 = 0;
-    for (int i1 = 0; i1 < formatItems.size(); i1++) {
+    int i1 = 0;
+    for (; i1 < formatItems.size(); i1++) {
       FormatItem formatItem = formatItems.get(i1);
       if (formatItem.startsFormat) {
         viewsLeft += buildLettersViews(formatItems, i0, i1 - 1, viewsLeft, viewsTop);
@@ -78,6 +79,10 @@ public class TextView extends View {
         viewsTop = height + lineSpacing;
       }
     }
+    if (i0 <= i1 - 1) {
+      buildLettersViews(formatItems, i0, i1 - 1, viewsLeft, viewsTop);
+    }
+    height += paddingBottom;
   }
 
   public ArrayList<FormatItem> buildFormatItems(Painter painter, int zoomPercentage, int availableWidth) {
