@@ -71,6 +71,12 @@ public class TextView extends View {
         viewsLeft += buildLettersViews(formatItems, i0, i1 - 1, viewsLeft, viewsTop);
         i0 = i1;
       }
+      if (formatItem.breaksLine) {
+        buildLettersViews(formatItems, i0, i1, viewsLeft, viewsTop);
+        i0 = i1 + 1;
+        viewsLeft = paddingLeft;
+        viewsTop = height + lineSpacing;
+      }
     }
   }
 
