@@ -281,6 +281,8 @@ public class TextView extends View {
       width = Math.max(width, lettersView.left + lettersView.width);
       height = Math.max(height, lettersView.top + lettersView.height);
     }
+
+    lettersView.letters = bufferedString.getString();
     return lettersView.width;
   }
 
