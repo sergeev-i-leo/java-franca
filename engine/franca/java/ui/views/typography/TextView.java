@@ -43,7 +43,8 @@ public class TextView extends View {
 
     textStyle.fontName = textBlock.flavouredStyleJsonObject.getStringValue("font-name");
 
-    ArrayList<FormatItem> formatItems = buildFormatItems(painter, zoomPercentage);
+    availableWidth -= paddingLeft + paddingRight;
+    ArrayList<FormatItem> formatItems = buildFormatItems(painter, zoomPercentage, availableWidth);
 
     lettersViews.clear();
 
@@ -61,7 +62,6 @@ public class TextView extends View {
       return;
     }
 
-    availableWidth = availableWidth - paddingLeft - paddingRight;
     height = paddingTop;
 
     int i0 = 0;
@@ -109,8 +109,10 @@ public class TextView extends View {
     height += paddingBottom;
   }
 
-  public ArrayList<FormatItem> buildFormatItems(Painter painter, int zoomPercentage) {
+  public ArrayList<FormatItem> buildFormatItems(Painter painter, int zoomPercentage, int availableWidth) {
     ArrayList<FormatItem> formatItems = new ArrayList<>();
+
+    FormatItem formatItem0 = null;
 
     for (int i = 0; i < textBlock.getInnerBlocks().size(); i++) {
       Block block = textBlock.getInnerBlock(i);
@@ -119,91 +121,135 @@ public class TextView extends View {
       }
 
       LettersBlock lettersBlock = (LettersBlock) block;
-      FormatItem formatItem = new FormatItem(lettersBlock);
-      formatItems.add(formatItem);
+      FormatItem formatItem1 = new FormatItem(lettersBlock);
+      formatItems.add(formatItem1);
 
-      formatItem.fontName = lettersBlock.flavouredStyleJsonObject.getStringValue("font-name");
+      formatItem1.fontName = lettersBlock.flavouredStyleJsonObject.getStringValue("font-name");
 
       String fontWeight = lettersBlock.styleJsonObject.getStringValue("font-weight");
-      if ((fontWeight != null) && (fontWeight.equals("700"))) {
-        formatItem.bold = true;
-      } else {
-        formatItem.bold = false;
-      }
+      formatItem1.bold = (fontWeight != null) && (fontWeight.equals("700"));
 
       String fontStyle = lettersBlock.styleJsonObject.getStringValue("font-style");
-      if ((fontStyle != null) && (fontStyle.equals("italic"))) {
-        formatItem.italic = true;
-      } else {
-        formatItem.italic = false;
-      }
+      formatItem1.italic = (fontStyle != null) && (fontStyle.equals("italic"));
 
       String textDecoration = lettersBlock.styleJsonObject.getStringValue("text-decoration");
-      if ((textDecoration != null) && (textDecoration.equals("underline"))) {
-        formatItem.underline = true;
-      } else {
-        formatItem.underline = false;
-      }
+      formatItem1.underline = (textDecoration != null) && (textDecoration.equals("underline"));
 
       Integer color = lettersBlock.styleJsonObject.getIntegerValue("color");
       if (color != null) {
-        formatItem.color = color;
+        formatItem1.color = color;
       }
 
-      formatItem.width = painter.calculateTextWidth(lettersBlock.letters, formatItem.fontName, formatItem.bold, formatItem.italic, zoomPercentage);
-      formatItem.fontHeight = painter.calculateFontHeight(formatItem.fontName, formatItem.bold, formatItem.italic, zoomPercentage);
+      formatItem1.width = painter.calculateTextWidth(lettersBlock.letters, formatItem1.fontName, formatItem1.bold, formatItem1.italic, zoomPercentage);
+      formatItem1.fontHeight = painter.calculateFontHeight(formatItem1.fontName, formatItem1.bold, formatItem1.italic, zoomPercentage);
+
+      if (formatItem0 == null) {
+        formatItem0 = formatItem1;
+        continue;
+      }
+
+      if ((formatItem1.fontName != null) && (formatItem0.fontName != null)) {
+        if (!formatItem1.fontName.equals(formatItem0.fontName)) {
+          formatItem1.breaksFormat = true;
+        }
+      } else if ((formatItem1.fontName != null) || (formatItem0.fontName != null)) {
+        formatItem1.breaksFormat = true;
+      }
+
+      if ((formatItem1.bold != null) && (formatItem0.bold != null)) {
+        if (formatItem1.bold != formatItem0.bold) {
+          formatItem1.breaksFormat = true;
+        }
+      } else if ((formatItem1.bold != null) || (formatItem0.bold != null)) {
+        formatItem1.breaksFormat = true;
+      }
+
+      if ((formatItem1.italic != null) && (formatItem0.italic != null)) {
+        if (formatItem1.italic != formatItem0.italic) {
+          formatItem1.breaksFormat = true;
+        }
+      } else if ((formatItem1.italic != null) || (formatItem0.italic != null)) {
+        formatItem1.breaksFormat = true;
+      }
+
+      if ((formatItem1.underline != null) && (formatItem0.underline != null)) {
+        if (formatItem1.underline != formatItem0.underline) {
+          formatItem1.breaksFormat = true;
+        }
+      } else if ((formatItem1.underline != null) || (formatItem0.underline != null)) {
+        formatItem1.breaksFormat = true;
+      }
+
+      if (formatItem1.color != formatItem0.color) {
+        formatItem1.breaksFormat = true;
+      }
+
+      formatItem0 = formatItem1;
     }
+
+    int accumulatedWidth = 0;
+    int i0 = 0;
+    while (i0 < formatItems.size()) {
+      FormatItem formatItem = formatItems.get(i0);
+
+      if (accumulatedWidth + formatItem.width > availableWidth) {
+        if (formatItem.lettersBlock.type.equals(LettersBlock.TYPE_LINE_BREAK)) {
+          // split it
+          formatItem.breaksLine = true;
+          availableWidth = 0;
+          i0++;
+          continue;
+        }
+        if (formatItem.lettersBlock.type.equals(LettersBlock.TYPE_SPACE)) {
+          // split it
+          formatItem.breaksLine = true;
+          availableWidth = 0;
+          i0++;
+          continue;
+        }
+        int i1 = splitFormatItems(formatItems, i0);
+        if (i1 < 0) {
+          // long word
+          accumulatedWidth += formatItem.width;
+          i0++;
+          continue;
+        }
+        i0 = i1;
+        accumulatedWidth = 0;
+        continue;
+      }
+      if (formatItem.lettersBlock.type.equals(LettersBlock.TYPE_LINE_BREAK)) {
+        formatItem.breaksLine = true;
+        availableWidth = 0;
+        i0++;
+        continue;
+      }
+
+      availableWidth += formatItem.width;
+      i0++;
+    }
+    if (accumulatedWidth > availableWidth) {
+      splitFormatItems(formatItems, i0);
+    }
+
     return formatItems;
   }
 
-
-      if (formatItem0 != null) {
-        formatItem.startsFormat = false;
-        if ((formatItem.fontName != null) && (formatItem0.fontName != null)) {
-          if (!formatItem.fontName.equals(formatItem0.fontName)) {
-            formatItem.startsFormat = true;
-          }
-        } else if ((formatItem.fontName != null) || (formatItem0.fontName != null)) {
-          formatItem.startsFormat = true;
-        }
-
-        if ((formatItem.bold != null) && (formatItem0.bold != null)) {
-          if (formatItem.bold != formatItem0.bold) {
-            formatItem.startsFormat = true;
-          }
-        } else if ((formatItem.bold != null) || (formatItem0.bold != null)) {
-          formatItem.startsFormat = true;
-        }
-
-        if ((formatItem.italic != null) && (formatItem0.italic != null)) {
-          if (formatItem.italic != formatItem0.italic) {
-            formatItem.startsFormat = true;
-          }
-        } else if ((formatItem.italic != null) || (formatItem0.italic != null)) {
-          formatItem.startsFormat = true;
-        }
-
-        if ((formatItem.underline != null) && (formatItem0.underline != null)) {
-          if (formatItem.underline != formatItem0.underline) {
-            formatItem.startsFormat = true;
-          }
-        } else if ((formatItem.underline != null) || (formatItem0.underline != null)) {
-          formatItem.startsFormat = true;
-        }
-
-        if (formatItem.color != formatItem0.color) {
-          formatItem.startsFormat = true;
-        }
+  public int splitFormatItems(ArrayList<FormatItem> formatItems, int i) {
+    i--;
+    while (i >= 0) {
+      FormatItem formatItem = formatItems.get(i);
+      if (formatItem.breaksLine) {
+        // long word
+        return -1;
       }
-
-      formatItem0 = formatItem;
-
-      accumulatedWidth += formatItem.width;
-      if (!formatItem0.lettersBlock.type.equals(LettersBlock.TYPE_SPACE)) {
+      if (formatItem.lettersBlock.type.equals(LettersBlock.TYPE_SPACE)) {
+        formatItem.breaksLine = true;
+        return i + 1;
       }
+      i--;
     }
-    FormatItem formatItem0 = null;
-
+    return -1;
   }
 
   public void buildLettersViews(ArrayList<FormatItem> formatItems, int i0, int i1) {
@@ -322,6 +368,8 @@ class FormatItem extends TextStyle {
   LettersBlock lettersBlock;
   int width = 0;
   int fontHeight = 0;
+  boolean breaksFormat = false;
+  boolean breaksLine = false;
 
   FormatItem(LettersBlock lettersBlock) {
     this.lettersBlock = lettersBlock;
