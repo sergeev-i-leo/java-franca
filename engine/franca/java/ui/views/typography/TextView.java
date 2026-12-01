@@ -1,10 +1,10 @@
 package franca.java.ui.views.typography;
 
 import franca.java.data.markdown.MarkdownParser;
-import franca.java.expected.BufferedString;
 import franca.java.data.blocks.Block;
 import franca.java.data.blocks.typography.LettersBlock;
 import franca.java.data.blocks.typography.TextBlock;
+import franca.java.expected.BufferedString;
 import franca.java.ui.Device;
 import franca.java.ui.Painter;
 import franca.java.ui.views.View;
@@ -62,51 +62,16 @@ public class TextView extends View {
       return;
     }
 
-    height = paddingTop;
-
+    int viewsLeft = paddingLeft;
+    int viewsTop = paddingTop;
     int i0 = 0;
-    int i1 = 0;
-    int accumulatedWidth = 0;
-    int i2 = 0;
-    while (i2 < formatItems.size()) {
-      FormatItem formatItem = formatItems.get(i2);
-      if (!formatItem.lettersBlock.type.equals(LettersBlock.TYPE_SPACE)) {
-        accumulatedWidth += formatItem.width;
-        i2++;
-        continue;
+    for (int i1 = 0; i1 < formatItems.size(); i1++) {
+      FormatItem formatItem = formatItems.get(i1);
+      if (formatItem.startsFormat) {
+        viewsLeft += buildLettersViews(formatItems, i0, i1 - 1, viewsLeft, viewsTop);
+        i0 = i1;
       }
-      // space found
-      if (accumulatedWidth + formatItem.width < availableWidth) {
-        i1 = i2;
-        accumulatedWidth += formatItem.width;
-        i2++;
-        continue;
-      }
-      if (i1 == i0) {
-        // first space on long line
-        buildLettersViews(formatItems, i0, i2);
-        i0 = i2 + 1;
-        i1 = i2 + 1;
-        accumulatedWidth = 0;
-        i2++;
-        continue;
-      }
-      buildLettersViews(formatItems, i0, i1);
-      i0 = i1 + 1;
-      i1 = i2;
-      accumulatedWidth = 0;
-      for (int i3 = i0; i3 <= i1; i3++) {
-        accumulatedWidth += formatItems.get(i3).width;
-      }
-      i2++;
     }
-
-    i2--;
-    if (i0 <= i2) {
-      buildLettersViews(formatItems, i0, i2);
-    }
-
-    height += paddingBottom;
   }
 
   public ArrayList<FormatItem> buildFormatItems(Painter painter, int zoomPercentage, int availableWidth) {
@@ -150,38 +115,38 @@ public class TextView extends View {
 
       if ((formatItem1.fontName != null) && (formatItem0.fontName != null)) {
         if (!formatItem1.fontName.equals(formatItem0.fontName)) {
-          formatItem1.breaksFormat = true;
+          formatItem1.startsFormat = true;
         }
       } else if ((formatItem1.fontName != null) || (formatItem0.fontName != null)) {
-        formatItem1.breaksFormat = true;
+        formatItem1.startsFormat = true;
       }
 
       if ((formatItem1.bold != null) && (formatItem0.bold != null)) {
         if (formatItem1.bold != formatItem0.bold) {
-          formatItem1.breaksFormat = true;
+          formatItem1.startsFormat = true;
         }
       } else if ((formatItem1.bold != null) || (formatItem0.bold != null)) {
-        formatItem1.breaksFormat = true;
+        formatItem1.startsFormat = true;
       }
 
       if ((formatItem1.italic != null) && (formatItem0.italic != null)) {
         if (formatItem1.italic != formatItem0.italic) {
-          formatItem1.breaksFormat = true;
+          formatItem1.startsFormat = true;
         }
       } else if ((formatItem1.italic != null) || (formatItem0.italic != null)) {
-        formatItem1.breaksFormat = true;
+        formatItem1.startsFormat = true;
       }
 
       if ((formatItem1.underline != null) && (formatItem0.underline != null)) {
         if (formatItem1.underline != formatItem0.underline) {
-          formatItem1.breaksFormat = true;
+          formatItem1.startsFormat = true;
         }
       } else if ((formatItem1.underline != null) || (formatItem0.underline != null)) {
-        formatItem1.breaksFormat = true;
+        formatItem1.startsFormat = true;
       }
 
       if (formatItem1.color != formatItem0.color) {
-        formatItem1.breaksFormat = true;
+        formatItem1.startsFormat = true;
       }
 
       formatItem0 = formatItem1;
@@ -252,106 +217,60 @@ public class TextView extends View {
     return -1;
   }
 
-  public void buildLettersViews(ArrayList<FormatItem> formatItems, int i0, int i1) {
+  public int buildLettersViews(ArrayList<FormatItem> formatItems, int i0, int i1, int viewsLeft, int viewsTop) {
     FormatItem formatItem = formatItems.get(i0);
-    String fontName = formatItem.fontName;
-    Boolean bold = formatItem.bold;
-    Boolean italic = formatItem.italic;
-    Boolean underline = formatItem.underline;
-    int color = formatItem.color;
-    int fontHeight = formatItem.fontHeight;
+    LettersView lettersView = new LettersView();
+    lettersViews.add(lettersView);
+    lettersView.left = viewsLeft;
+    lettersView.top = viewsTop;
+    lettersView.width = 0;
+    lettersView.height = 0;
 
-    if (!lettersViews.isEmpty()) {
-      height += lineSpacing;
+    if (formatItem.fontName != null) {
+      lettersView.textStyle = new TextStyle();
+      lettersView.textStyle.fontName = formatItem.fontName;
     }
 
-    int x = paddingLeft;
-    int allocatedWidth = 0;
-    int lineHeight = 0;
+    if (formatItem.bold) {
+      if (lettersView.textStyle == null) {
+        lettersView.textStyle = new TextStyle();
+      }
+      lettersView.textStyle.bold = true;
+    }
+
+    if (formatItem.italic) {
+      if (lettersView.textStyle == null) {
+        lettersView.textStyle = new TextStyle();
+      }
+      lettersView.textStyle.italic = true;
+    }
+
+    if (formatItem.underline) {
+      if (lettersView.textStyle == null) {
+        lettersView.textStyle = new TextStyle();
+      }
+      lettersView.textStyle.underline = true;
+    }
+
+    if (formatItem.color != 0) {
+      if (lettersView.textStyle == null) {
+        lettersView.textStyle = new TextStyle();
+      }
+      lettersView.textStyle.color = formatItem.color;
+    }
 
     BufferedString bufferedString = new BufferedString();
+
     for (int i2 = i0; i2 <= i1; i2++) {
       formatItem = formatItems.get(i2);
-      boolean formatChanged = false;
-      if ((formatItem.fontName != null) && (fontName != null)) {
-        if (!formatItem.fontName.equals(fontName)) {
-          formatChanged = true;
-        }
-      } else if ((formatItem.fontName != null) || (fontName != null)) {
-        formatChanged = true;
-      }
-      if ((formatItem.bold != null) && (bold != null)) {
-        if (formatItem.bold != bold) {
-          formatChanged = true;
-        }
-      } else if ((formatItem.bold != null) || (bold != null)) {
-        formatChanged = true;
-      }
-      if ((formatItem.italic != null) && (italic != null)) {
-        if (formatItem.italic != italic) {
-          formatChanged = true;
-        }
-      } else if ((formatItem.italic != null) || (italic != null)) {
-        formatChanged = true;
-      }
-      if ((formatItem.underline != null) && (underline != null)) {
-        if (formatItem.underline != underline) {
-          formatChanged = true;
-        }
-      } else if ((formatItem.underline != null) || (underline != null)) {
-        formatChanged = true;
-      }
-      if (formatItem.color != color) {
-        formatChanged = true;
-      }
-
-      if (!formatChanged) {
-        bufferedString.appendString(formatItem.lettersBlock.letters);
-        allocatedWidth += formatItem.width;
-        continue;
-      }
-      LettersView lettersView = new LettersView();
-      lettersViews.add(lettersView);
-      lettersView.letters = bufferedString.getString();
-      lettersView.left = x;
-      lettersView.top = height;
-      lettersView.width = allocatedWidth;
-      lettersView.height = fontHeight;
-
-      lettersView.textStyle = new TextStyle();
-      lettersView.textStyle.fontName = fontName;
-      lettersView.textStyle.bold = bold;
-      lettersView.textStyle.italic = italic;
-      lettersView.textStyle.underline = underline;
-      lettersView.textStyle.color = color;
-
-      x += allocatedWidth;
-      lineHeight = Math.max(fontHeight, lineHeight);
-
-      bufferedString.clear();
       bufferedString.appendString(formatItem.lettersBlock.letters);
+      lettersView.width += formatItem.width;
+      lettersView.height = Math.max(lettersView.height, formatItem.fontHeight);
 
-      fontName = formatItem.fontName;
-      bold = formatItem.bold;
-      italic = formatItem.italic;
-      underline = formatItem.underline;
-      color = formatItem.color;
-      fontHeight = formatItem.fontHeight;
+      width = Math.max(width, lettersView.left + lettersView.width);
+      height = Math.max(height, lettersView.top + lettersView.height);
     }
-
-    if (bufferedString.isNotEmpty()) {
-      LettersView lettersView = new LettersView();
-      lettersViews.add(lettersView);
-      lettersView.letters = bufferedString.getString();
-      lettersView.left = x;
-      lettersView.top = height;
-      lettersView.width = allocatedWidth;
-      lettersView.height = fontHeight;
-
-      lineHeight = Math.max(fontHeight, lineHeight);
-    }
-
-    height += lineHeight;
+    return lettersView.width;
   }
 
   public void paint(Device device, Painter painter, int painterX, int painterY, int zoomPercentage) {
@@ -368,7 +287,7 @@ class FormatItem extends TextStyle {
   LettersBlock lettersBlock;
   int width = 0;
   int fontHeight = 0;
-  boolean breaksFormat = false;
+  boolean startsFormat = false;
   boolean breaksLine = false;
 
   FormatItem(LettersBlock lettersBlock) {
