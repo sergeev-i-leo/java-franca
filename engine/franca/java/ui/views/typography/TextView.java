@@ -42,6 +42,7 @@ public class TextView extends View {
     }
 
     textStyle.fontName = textBlock.flavouredStyleJsonObject.getStringValue("font-name");
+    painter.setCurrentTextStyle(textStyle);
 
     availableWidth -= paddingLeft + paddingRight;
     ArrayList<FormatItem> formatItems = buildFormatItems(painter, zoomPercentage, availableWidth);
@@ -172,14 +173,14 @@ public class TextView extends View {
         if (formatItem.lettersBlock.type.equals(LettersBlock.TYPE_LINE_BREAK)) {
           // split it
           formatItem.breaksLine = true;
-          availableWidth = 0;
+          accumulatedWidth = 0;
           i0++;
           continue;
         }
         if (formatItem.lettersBlock.type.equals(LettersBlock.TYPE_SPACE)) {
           // split it
           formatItem.breaksLine = true;
-          availableWidth = 0;
+          accumulatedWidth = 0;
           i0++;
           continue;
         }
@@ -196,7 +197,7 @@ public class TextView extends View {
       }
       if (formatItem.lettersBlock.type.equals(LettersBlock.TYPE_LINE_BREAK)) {
         formatItem.breaksLine = true;
-        availableWidth = 0;
+        accumulatedWidth = 0;
         i0++;
         continue;
       }
