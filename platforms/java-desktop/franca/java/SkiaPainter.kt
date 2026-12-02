@@ -84,7 +84,7 @@ class SkiaPainter(
     canvas.drawCircle(px, py, pr, paint)
   }
 
-  override fun paintText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, underline: Boolean?, color: Int, zoomPercentage: Int) {
+  override fun paintText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int, zoomPercentage: Int) {
     var resolvedFontName = fontName
     var resolvedFontBold = bold
     var resolvedFontItalic = italic
@@ -119,13 +119,46 @@ class SkiaPainter(
     val metrics = font.metrics
     val baselineY = (y * zoomPercentage / (PRECISION * 100) - metrics.ascent)
     canvas.drawString(text, (x * zoomPercentage / (PRECISION * 100)).toFloat(), baselineY, font, textPaint)
+  }
 
-    if (underline == true) {
-      val measure = font.measureText(text)
-      val startX = (x * zoomPercentage / (PRECISION * 100)).toFloat()
-      val underlineY = baselineY + metrics.descent
-
-      canvas.drawLine(startX, underlineY, startX + measure.width, underlineY, textPaint)
+  override fun underlineText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int, zoomPercentage: Int) {
+    var resolvedFontName = fontName
+    var resolvedFontBold = bold
+    var resolvedFontItalic = italic
+    var resolvedColor = color;
+    if (currentTextStyle != null) {
+      if (resolvedFontName == null) {
+        resolvedFontName = currentTextStyle.fontName
+      }
+      if (resolvedFontBold == null) {
+        resolvedFontBold = currentTextStyle.bold
+      }
+      if (resolvedFontItalic == null) {
+        resolvedFontItalic = currentTextStyle.italic
+      }
+      if (resolvedColor == 0) {
+        resolvedColor = currentTextStyle.color
+      }
     }
+
+    val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
+
+    val withOpacity = ((resolvedColor shr 24) and 0xFF) != 0
+    resolvedColor = if (withOpacity) {
+      resolvedColor
+    } else {
+      (currentOpacity shl 24) or (resolvedColor and 0x00FFFFFF)
+    }
+    val textPaint = Paint().apply {
+      this.color = resolvedColor
+      isAntiAlias = true
+    }
+    val metrics = font.metrics
+    val baselineY = (y * zoomPercentage / (PRECISION * 100) - metrics.ascent)
+    val measure = font.measureText(text)
+    val startX = (x * zoomPercentage / (PRECISION * 100)).toFloat()
+    val underlineY = baselineY + metrics.descent
+
+    canvas.drawLine(startX, underlineY, startX + measure.width, underlineY, textPaint)
   }
 }

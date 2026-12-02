@@ -12,9 +12,12 @@ public class LettersView extends View {
   @Override
   public void paint(Device device, Painter painter, int painterX, int painterY, int zoomPercentage) {
     if (textStyle != null) {
-      painter.paintText(letters, painterX + left, painterY + top, textStyle.fontName, textStyle.bold, textStyle.italic, textStyle.underline, textStyle.color, zoomPercentage);
+      painter.paintText(letters, painterX + left, painterY + top, textStyle.fontName, textStyle.bold, textStyle.italic, textStyle.color, zoomPercentage);
+      if ((textStyle.underline != null) && (textStyle.underline)) {
+        painter.underlineText(letters, painterX + left, painterY + top, textStyle.fontName, textStyle.bold, textStyle.italic, textStyle.color, zoomPercentage);
+      }
     } else {
-      painter.paintText(letters, painterX + left, painterY + top, null, null, null, null, 0, zoomPercentage);
+      painter.paintText(letters, painterX + left, painterY + top, null, null, null, 0, zoomPercentage);
     }
   }
 }
