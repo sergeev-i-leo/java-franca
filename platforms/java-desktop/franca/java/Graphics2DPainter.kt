@@ -72,6 +72,24 @@ open class Graphics2DPainter(
     return metrics.height * zoomPercentage / 100
   }
 
+  override fun paintLine(x0: Int, y0: Int, x1: Int, y1: Int, color: Int) {
+    val withOpacity = ((color shr 24) and 0xFF) != 0
+    val finalColor = if (withOpacity) {
+      color
+    } else {
+      (currentOpacity shl 24) or (color and 0x00FFFFFF)
+    }
+    graphics2D.color = Color(finalColor, true)
+
+    val painterX0 = (x0.toFloat() / PRECISION.toFloat()).toInt()
+    val painterY0 = (y0.toFloat() / PRECISION.toFloat()).toInt()
+    val painterX1 = (x1.toFloat() / PRECISION.toFloat()).toInt()
+    val painterY1 = (y1.toFloat() / PRECISION.toFloat()).toInt()
+
+    graphics2D.drawLine(painterX0, painterY0, painterX1, painterY1)
+
+  }
+
   override fun fillCircle(x: Int, y: Int, radius: Int, color: Int) {
     val withOpacity = ((color shr 24) and 0xFF) != 0
     val finalColor = if (withOpacity) {

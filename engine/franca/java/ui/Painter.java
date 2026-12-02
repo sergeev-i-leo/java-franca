@@ -36,6 +36,10 @@ public class Painter {
     return 0;
   }
 
+  public void paintLine(int x0, int y0, int x1, int y1, int color) {
+
+  }
+
   public void fillCircle(int x, int y, int radius, int color) {
 
   }
