@@ -88,7 +88,7 @@ open class Graphics2DPainter(
     graphics2D.fillOval(px - pr, py - pr, pr * 2, pr * 2)
   }
 
-  override fun paintText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, underline: Boolean?, color: Int, zoomPercentage: Int) {
+  override fun paintText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int, zoomPercentage: Int) {
     var resolvedFontName = fontName
     var resolvedFontBold = bold
     var resolvedFontItalic = italic
@@ -121,13 +121,43 @@ open class Graphics2DPainter(
     graphics2D.color = Color(resolvedColor, true)
 
     graphics2D.drawString(text, x * zoomPercentage / (PRECISION * 100), resolvedY)
+  }
 
-    if (underline == true) {
-      val textWidth = metrics.stringWidth(text)
-      val startX = x * zoomPercentage / (PRECISION * 100)
-      val underlineY = resolvedY + metrics.descent
-
-      graphics2D.drawLine(startX, underlineY, startX + textWidth, underlineY)
+  override fun underlineText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int, zoomPercentage: Int) {
+    var resolvedFontName = fontName
+    var resolvedFontBold = bold
+    var resolvedFontItalic = italic
+    var resolvedColor = color;
+    if (currentTextStyle != null) {
+      if (resolvedFontName == null) {
+        resolvedFontName = currentTextStyle.fontName
+      }
+      if (resolvedFontBold == null) {
+        resolvedFontBold = currentTextStyle.bold
+      }
+      if (resolvedFontItalic == null) {
+        resolvedFontItalic = currentTextStyle.italic
+      }
+      if (resolvedColor == 0) {
+        resolvedColor = currentTextStyle.color
+      }
     }
+    val resolvedFont = graphics2DDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
+    graphics2D.font = resolvedFont
+    val metrics = graphics2D.getFontMetrics(resolvedFont)
+    val resolvedY = (y * zoomPercentage / (PRECISION * 100) + metrics.ascent)
+
+    val withOpacity = ((resolvedColor shr 24) and 0xFF) != 0
+    resolvedColor = if (withOpacity) {
+      resolvedColor
+    } else {
+      (currentOpacity shl 24) or (resolvedColor and 0x00FFFFFF)
+    }
+    graphics2D.color = Color(resolvedColor, true)
+    val textWidth = metrics.stringWidth(text)
+    val startX = x * zoomPercentage / (PRECISION * 100)
+    val underlineY = resolvedY + metrics.descent
+
+    graphics2D.drawLine(startX, underlineY, startX + textWidth, underlineY)
   }
 }
