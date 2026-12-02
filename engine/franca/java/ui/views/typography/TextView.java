@@ -205,9 +205,6 @@ public class TextView extends View {
       accumulatedWidth += formatItem.width;
       i0++;
     }
-    if (accumulatedWidth > availableWidth) {
-      splitFormatItems(formatItems, i0);
-    }
 
     return formatItems;
   }
