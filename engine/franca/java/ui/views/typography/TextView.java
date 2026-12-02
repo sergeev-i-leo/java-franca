@@ -70,18 +70,18 @@ public class TextView extends View {
     for (; i1 < formatItems.size(); i1++) {
       FormatItem formatItem = formatItems.get(i1);
       if (formatItem.startsFormat) {
-        viewsLeft += buildLettersViews(formatItems, i0, i1 - 1, viewsLeft, viewsTop);
+        viewsLeft += buildLettersView(formatItems, i0, i1 - 1, viewsLeft, viewsTop);
         i0 = i1;
       }
       if (formatItem.breaksLine) {
-        buildLettersViews(formatItems, i0, i1, viewsLeft, viewsTop);
+        buildLettersView(formatItems, i0, i1, viewsLeft, viewsTop);
         i0 = i1 + 1;
         viewsLeft = paddingLeft;
         viewsTop = height + lineSpacing;
       }
     }
     if (i0 <= i1 - 1) {
-      buildLettersViews(formatItems, i0, i1 - 1, viewsLeft, viewsTop);
+      buildLettersView(formatItems, i0, i1 - 1, viewsLeft, viewsTop);
     }
     height += paddingBottom;
   }
@@ -226,14 +226,9 @@ public class TextView extends View {
     return -1;
   }
 
-  public int buildLettersViews(ArrayList<FormatItem> formatItems, int i0, int i1, int viewsLeft, int viewsTop) {
+  public int buildLettersView(ArrayList<FormatItem> formatItems, int i0, int i1, int viewsLeft, int viewsTop) {
     FormatItem formatItem = formatItems.get(i0);
-    LettersView lettersView = new LettersView();
-    lettersViews.add(lettersView);
-    lettersView.left = viewsLeft;
-    lettersView.top = viewsTop;
-    lettersView.width = 0;
-    lettersView.height = 0;
+    LettersView lettersView = createLettersView(formatItems, i0, i1, viewsLeft, viewsTop);
 
     if (formatItem.fontName != null) {
       lettersView.textStyle = new TextStyle();
@@ -282,6 +277,14 @@ public class TextView extends View {
 
     lettersView.letters = bufferedString.getString();
     return lettersView.width;
+  }
+
+  public LettersView createLettersView(ArrayList<FormatItem> formatItems, int i0, int i1, int viewsLeft, int viewsTop) {
+    LettersView lettersView = new LettersView();
+    lettersViews.add(lettersView);
+    lettersView.left = viewsLeft;
+    lettersView.top = viewsTop;
+    return lettersView;
   }
 
   public void paint(Device device, Painter painter, int painterX, int painterY, int zoomPercentage) {
