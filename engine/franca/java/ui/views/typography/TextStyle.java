@@ -8,5 +8,5 @@ public class TextStyle {
   public Boolean bold = null;
   public Boolean italic = null;
   public Boolean underline = null;
-  public int color = Painter.PRIMARY_TEXT_COLOR;
+  public Integer color = null;
 }

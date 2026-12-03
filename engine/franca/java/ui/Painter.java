@@ -16,7 +16,11 @@ public class Painter {
 
   public int currentOpacity = 255;
 
-  public TextStyle currentTextStyle = null;
+  public String textFontName = null;
+  public Boolean textBold = null;
+  public Boolean textItalic = null;
+  public Boolean textUnderline = null;
+  public Integer textColor = null;
 
   public int setCurrentOpacity(int opacity) {
     int currentOpacity = this.currentOpacity;
@@ -25,7 +29,14 @@ public class Painter {
   }
 
   public void setCurrentTextStyle(TextStyle textStyle) {
-    currentTextStyle = textStyle;
+    if (textStyle == null) {
+      return;
+    }
+    textFontName = textStyle.fontName;
+    textBold = textStyle.bold;
+    textItalic = textStyle.bold;
+    textUnderline = textStyle.bold;
+    textColor = textStyle.color;
   }
 
   public int calculateTextWidth(String text, String fontName, Boolean bold, Boolean italic, int zoomPercentage) {
