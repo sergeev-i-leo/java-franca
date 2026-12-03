@@ -19,18 +19,16 @@ class SkiaPainter(
     }
 
     var resolvedFontName = fontName
+    if (resolvedFontName == null) {
+      resolvedFontName = textFontName
+    }
     var resolvedFontBold = bold
+    if (bold == null) {
+      resolvedFontBold = textBold
+    }
     var resolvedFontItalic = italic
-    if (currentTextStyle != null) {
-      if (resolvedFontName == null) {
-        resolvedFontName = currentTextStyle.fontName
-      }
-      if (bold == null) {
-        resolvedFontBold = currentTextStyle.bold
-      }
-      if (resolvedFontItalic == null) {
-        resolvedFontItalic = currentTextStyle.italic
-      }
+    if (resolvedFontItalic == null) {
+      resolvedFontItalic = textItalic
     }
 
     val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, 0)
@@ -43,18 +41,16 @@ class SkiaPainter(
   override fun calculateFontHeight(fontName: String?, bold: Boolean?, italic: Boolean?, zoomPercentage: Int): Int {
 
     var resolvedFontName = fontName
+    if (resolvedFontName == null) {
+      resolvedFontName = textFontName
+    }
     var resolvedFontBold = bold
+    if (bold == null) {
+      resolvedFontBold = textBold
+    }
     var resolvedFontItalic = italic
-    if (currentTextStyle != null) {
-      if (resolvedFontName == null) {
-        resolvedFontName = currentTextStyle.fontName
-      }
-      if (bold == null) {
-        resolvedFontBold = currentTextStyle.bold
-      }
-      if (resolvedFontItalic == null) {
-        resolvedFontItalic = currentTextStyle.italic
-      }
+    if (resolvedFontItalic == null) {
+      resolvedFontItalic = textItalic
     }
 
     val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, 0)
@@ -84,24 +80,25 @@ class SkiaPainter(
     canvas.drawCircle(px, py, pr, paint)
   }
 
-  override fun paintText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int, zoomPercentage: Int) {
+  override fun paintText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int?, zoomPercentage: Int) {
     var resolvedFontName = fontName
+    if (resolvedFontName == null) {
+      resolvedFontName = textFontName
+    }
     var resolvedFontBold = bold
+    if (bold == null) {
+      resolvedFontBold = textBold
+    }
     var resolvedFontItalic = italic
-    var resolvedColor = color;
-    if (currentTextStyle != null) {
-      if (resolvedFontName == null) {
-        resolvedFontName = currentTextStyle.fontName
-      }
-      if (resolvedFontBold == null) {
-        resolvedFontBold = currentTextStyle.bold
-      }
-      if (resolvedFontItalic == null) {
-        resolvedFontItalic = currentTextStyle.italic
-      }
-      if (resolvedColor == 0) {
-        resolvedColor = currentTextStyle.color
-      }
+    if (resolvedFontItalic == null) {
+      resolvedFontItalic = textItalic
+    }
+    var resolvedColor = color
+    if (resolvedColor == null) {
+      resolvedColor = textColor
+    }
+    if (resolvedColor == null) {
+      resolvedColor = PRIMARY_TEXT_COLOR
     }
 
     val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
@@ -121,24 +118,25 @@ class SkiaPainter(
     canvas.drawString(text, (x * zoomPercentage / (PRECISION * 100)).toFloat(), baselineY, font, textPaint)
   }
 
-  override fun underlineText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int, zoomPercentage: Int) {
+  override fun underlineText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int?, zoomPercentage: Int) {
     var resolvedFontName = fontName
+    if (resolvedFontName == null) {
+      resolvedFontName = textFontName
+    }
     var resolvedFontBold = bold
+    if (bold == null) {
+      resolvedFontBold = textBold
+    }
     var resolvedFontItalic = italic
-    var resolvedColor = color;
-    if (currentTextStyle != null) {
-      if (resolvedFontName == null) {
-        resolvedFontName = currentTextStyle.fontName
-      }
-      if (resolvedFontBold == null) {
-        resolvedFontBold = currentTextStyle.bold
-      }
-      if (resolvedFontItalic == null) {
-        resolvedFontItalic = currentTextStyle.italic
-      }
-      if (resolvedColor == 0) {
-        resolvedColor = currentTextStyle.color
-      }
+    if (resolvedFontItalic == null) {
+      resolvedFontItalic = textItalic
+    }
+    var resolvedColor = color
+    if (resolvedColor == null) {
+      resolvedColor = textColor
+    }
+    if (resolvedColor == null) {
+      resolvedColor = PRIMARY_TEXT_COLOR
     }
 
     val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)

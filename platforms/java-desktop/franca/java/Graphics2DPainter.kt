@@ -25,18 +25,16 @@ open class Graphics2DPainter(
     }
 
     var resolvedFontName = fontName
+    if (resolvedFontName == null) {
+      resolvedFontName = textFontName
+    }
     var resolvedFontBold = bold
+    if (bold == null) {
+      resolvedFontBold = textBold
+    }
     var resolvedFontItalic = italic
-    if (currentTextStyle != null) {
-      if (resolvedFontName == null) {
-        resolvedFontName = currentTextStyle.fontName
-      }
-      if (bold == null) {
-        resolvedFontBold = currentTextStyle.bold
-      }
-      if (resolvedFontItalic == null) {
-        resolvedFontItalic = currentTextStyle.italic
-      }
+    if (resolvedFontItalic == null) {
+      resolvedFontItalic = textItalic
     }
 
     val font = graphics2DDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, 0)
@@ -50,18 +48,16 @@ open class Graphics2DPainter(
   override fun calculateFontHeight(fontName: String?, bold: Boolean?, italic: Boolean?, zoomPercentage: Int): Int {
 
     var resolvedFontName = fontName
+    if (resolvedFontName == null) {
+      resolvedFontName = textFontName
+    }
     var resolvedFontBold = bold
+    if (bold == null) {
+      resolvedFontBold = textBold
+    }
     var resolvedFontItalic = italic
-    if (currentTextStyle != null) {
-      if (resolvedFontName == null) {
-        resolvedFontName = currentTextStyle.fontName
-      }
-      if (bold == null) {
-        resolvedFontBold = currentTextStyle.bold
-      }
-      if (resolvedFontItalic == null) {
-        resolvedFontItalic = currentTextStyle.italic
-      }
+    if (resolvedFontItalic == null) {
+      resolvedFontItalic = textItalic
     }
 
     val font = graphics2DDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, 0)
@@ -106,25 +102,27 @@ open class Graphics2DPainter(
     graphics2D.fillOval(px - pr, py - pr, pr * 2, pr * 2)
   }
 
-  override fun paintText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int, zoomPercentage: Int) {
+  override fun paintText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int?, zoomPercentage: Int) {
     var resolvedFontName = fontName
-    var resolvedFontBold = bold
-    var resolvedFontItalic = italic
-    var resolvedColor = color;
-    if (currentTextStyle != null) {
-      if (resolvedFontName == null) {
-        resolvedFontName = currentTextStyle.fontName
-      }
-      if (resolvedFontBold == null) {
-        resolvedFontBold = currentTextStyle.bold
-      }
-      if (resolvedFontItalic == null) {
-        resolvedFontItalic = currentTextStyle.italic
-      }
-      if (resolvedColor == 0) {
-        resolvedColor = currentTextStyle.color
-      }
+    if (resolvedFontName == null) {
+      resolvedFontName = textFontName
     }
+    var resolvedFontBold = bold
+    if (bold == null) {
+      resolvedFontBold = textBold
+    }
+    var resolvedFontItalic = italic
+    if (resolvedFontItalic == null) {
+      resolvedFontItalic = textItalic
+    }
+    var resolvedColor = color;
+    if (resolvedColor == null) {
+      resolvedColor = textColor
+    }
+    if (resolvedColor == null) {
+      resolvedColor = PRIMARY_TEXT_COLOR
+    }
+
     val resolvedFont = graphics2DDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
     graphics2D.font = resolvedFont
     val metrics = graphics2D.getFontMetrics(resolvedFont)
@@ -141,24 +139,25 @@ open class Graphics2DPainter(
     graphics2D.drawString(text, x * zoomPercentage / (PRECISION * 100), resolvedY)
   }
 
-  override fun underlineText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int, zoomPercentage: Int) {
+  override fun underlineText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int?, zoomPercentage: Int) {
     var resolvedFontName = fontName
+    if (resolvedFontName == null) {
+      resolvedFontName = textFontName
+    }
     var resolvedFontBold = bold
+    if (bold == null) {
+      resolvedFontBold = textBold
+    }
     var resolvedFontItalic = italic
-    var resolvedColor = color;
-    if (currentTextStyle != null) {
-      if (resolvedFontName == null) {
-        resolvedFontName = currentTextStyle.fontName
-      }
-      if (resolvedFontBold == null) {
-        resolvedFontBold = currentTextStyle.bold
-      }
-      if (resolvedFontItalic == null) {
-        resolvedFontItalic = currentTextStyle.italic
-      }
-      if (resolvedColor == 0) {
-        resolvedColor = currentTextStyle.color
-      }
+    if (resolvedFontItalic == null) {
+      resolvedFontItalic = textItalic
+    }
+    var resolvedColor = color
+    if (resolvedColor == null) {
+      resolvedColor = textColor
+    }
+    if (resolvedColor == null) {
+      resolvedColor = PRIMARY_TEXT_COLOR
     }
     val resolvedFont = graphics2DDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
     graphics2D.font = resolvedFont
