@@ -112,10 +112,7 @@ public class TextView extends View {
       String textDecoration = lettersBlock.styleJsonObject.getStringValue("text-decoration");
       formatItem1.underline = (textDecoration != null) && (textDecoration.equals("underline"));
 
-      Integer color = lettersBlock.styleJsonObject.getIntegerValue("color");
-      if (color != null) {
-        formatItem1.color = color;
-      }
+      formatItem1.color = lettersBlock.styleJsonObject.getIntegerValue("color");
 
       formatItem1.width = painter.calculateTextWidth(lettersBlock.letters, formatItem1.fontName, formatItem1.bold, formatItem1.italic, zoomPercentage);
       formatItem1.fontHeight = painter.calculateFontHeight(formatItem1.fontName, formatItem1.bold, formatItem1.italic, zoomPercentage);
@@ -157,7 +154,11 @@ public class TextView extends View {
         formatItem1.startsFormat = true;
       }
 
-      if (formatItem1.color != formatItem0.color) {
+      if ((formatItem1.color != null) && (formatItem0.color != null)) {
+        if (!formatItem1.color.equals(formatItem0.color)) {
+          formatItem1.startsFormat = true;
+        }
+      } else if ((formatItem1.color != null) || (formatItem0.color != null)) {
         formatItem1.startsFormat = true;
       }
 
@@ -256,7 +257,7 @@ public class TextView extends View {
       lettersView.textStyle.underline = true;
     }
 
-    if (formatItem.color != 0) {
+    if (formatItem.color != null) {
       if (lettersView.textStyle == null) {
         lettersView.textStyle = new TextStyle();
       }

@@ -17,7 +17,7 @@ public class LettersView extends View {
         painter.underlineText(letters, painterX + left, painterY + top, textStyle.fontName, textStyle.bold, textStyle.italic, textStyle.color, zoomPercentage);
       }
     } else {
-      painter.paintText(letters, painterX + left, painterY + top, null, null, null, 0, zoomPercentage);
+      painter.paintText(letters, painterX + left, painterY + top, null, null, null, null, zoomPercentage);
     }
   }
 }
