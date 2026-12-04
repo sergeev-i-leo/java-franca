@@ -68,10 +68,7 @@ class SkiaPainter(
     val paint = Paint()
     paint.mode = PaintMode.FILL
 
-    val colorAlpha = (color ushr 24) and 0xFF
-    val finalAlpha = (colorAlpha * currentOpacity) / 255
-    val resolvedColor = (finalAlpha shl 24) or (color and 0x00FFFFFF)
-
+    val resolvedColor = skiaDevice.resolveColor(color, currentOpacity);
     paint.color = resolvedColor
     paint.isAntiAlias = true
 
@@ -79,6 +76,16 @@ class SkiaPainter(
   }
 
   override fun paintText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int?, zoomPercentage: Int) {
+    var resolvedColor = color
+    if (resolvedColor == null) {
+      resolvedColor = textColor
+    }
+    resolvedColor = skiaDevice.resolveColor(resolvedColor, currentOpacity);
+    val textPaint = Paint().apply {
+      this.color = resolvedColor
+      isAntiAlias = true
+    }
+
     var resolvedFontName = fontName
     if (resolvedFontName == null) {
       resolvedFontName = textFontName
@@ -91,30 +98,25 @@ class SkiaPainter(
     if (resolvedFontItalic == null) {
       resolvedFontItalic = textItalic
     }
-    var resolvedColor = color
-    if (resolvedColor == null) {
-      resolvedColor = textColor
-    }
-    if (resolvedColor == null) {
-      resolvedColor = PRIMARY_TEXT_COLOR
-    }
 
     val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
 
-    val colorAlpha = (resolvedColor ushr 24) and 0xFF
-    val finalAlpha = (colorAlpha * currentOpacity) / 255
-    resolvedColor = (finalAlpha shl 24) or (resolvedColor and 0x00FFFFFF)
-
-    val textPaint = Paint().apply {
-      this.color = resolvedColor
-      isAntiAlias = true
-    }
     val metrics = font.metrics
     val baselineY = (y * zoomPercentage / (PRECISION * 100) - metrics.ascent)
     canvas.drawString(text, (x * zoomPercentage / (PRECISION * 100)).toFloat(), baselineY, font, textPaint)
   }
 
   override fun underlineText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int?, zoomPercentage: Int) {
+    var resolvedColor = color
+    if (resolvedColor == null) {
+      resolvedColor = textColor
+    }
+    resolvedColor = skiaDevice.resolveColor(resolvedColor, currentOpacity);
+    val textPaint = Paint().apply {
+      this.color = resolvedColor
+      isAntiAlias = true
+    }
+
     var resolvedFontName = fontName
     if (resolvedFontName == null) {
       resolvedFontName = textFontName
@@ -127,24 +129,8 @@ class SkiaPainter(
     if (resolvedFontItalic == null) {
       resolvedFontItalic = textItalic
     }
-    var resolvedColor = color
-    if (resolvedColor == null) {
-      resolvedColor = textColor
-    }
-    if (resolvedColor == null) {
-      resolvedColor = PRIMARY_TEXT_COLOR
-    }
 
     val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
-
-    val colorAlpha = (resolvedColor ushr 24) and 0xFF
-    val finalAlpha = (colorAlpha * currentOpacity) / 255
-    resolvedColor = (finalAlpha shl 24) or (resolvedColor and 0x00FFFFFF)
-
-    val textPaint = Paint().apply {
-      this.color = resolvedColor
-      isAntiAlias = true
-    }
     val metrics = font.metrics
     val baselineY = (y * zoomPercentage / (PRECISION * 100) - metrics.ascent)
     val measure = font.measureText(text)

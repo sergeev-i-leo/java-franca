@@ -69,36 +69,37 @@ open class Graphics2DPainter(
   }
 
   override fun paintLine(x0: Int, y0: Int, x1: Int, y1: Int, color: Int) {
-    val colorAlpha = (color ushr 24) and 0xFF
-    val finalAlpha = (colorAlpha * currentOpacity) / 255
-    val resolvedColor = (finalAlpha shl 24) or (color and 0x00FFFFFF)
-
-    graphics2D.color = Color(resolvedColor, true)
-
     val painterX0 = (x0.toFloat() / PRECISION.toFloat()).toInt()
     val painterY0 = (y0.toFloat() / PRECISION.toFloat()).toInt()
     val painterX1 = (x1.toFloat() / PRECISION.toFloat()).toInt()
     val painterY1 = (y1.toFloat() / PRECISION.toFloat()).toInt()
+
+    val resolvedColor = graphics2DDevice.resolveColor(color, currentOpacity);
+    graphics2D.color = Color(resolvedColor, true)
 
     graphics2D.drawLine(painterX0, painterY0, painterX1, painterY1)
 
   }
 
   override fun fillCircle(x: Int, y: Int, radius: Int, color: Int) {
-    val colorAlpha = (color ushr 24) and 0xFF
-    val finalAlpha = (colorAlpha * currentOpacity) / 255
-    val resolvedColor = (finalAlpha shl 24) or (color and 0x00FFFFFF)
-
-    graphics2D.color = Color(resolvedColor, true)
-
     val px = (x.toFloat() / PRECISION.toFloat()).toInt()
     val py = (y.toFloat() / PRECISION.toFloat()).toInt()
     val pr = (radius.toFloat() / PRECISION.toFloat()).toInt()
+
+    val resolvedColor = graphics2DDevice.resolveColor(color, currentOpacity);
+    graphics2D.color = Color(resolvedColor, true)
 
     graphics2D.fillOval(px - pr, py - pr, pr * 2, pr * 2)
   }
 
   override fun paintText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int?, zoomPercentage: Int) {
+    var resolvedColor = color
+    if (resolvedColor == null) {
+      resolvedColor = textColor
+    }
+    resolvedColor = graphics2DDevice.resolveColor(resolvedColor, currentOpacity);
+    graphics2D.color = Color(resolvedColor, true)
+
     var resolvedFontName = fontName
     if (resolvedFontName == null) {
       resolvedFontName = textFontName
@@ -110,13 +111,6 @@ open class Graphics2DPainter(
     var resolvedFontItalic = italic
     if (resolvedFontItalic == null) {
       resolvedFontItalic = textItalic
-    }
-    var resolvedColor = color;
-    if (resolvedColor == null) {
-      resolvedColor = textColor
-    }
-    if (resolvedColor == null) {
-      resolvedColor = PRIMARY_TEXT_COLOR
     }
 
     val resolvedFont = graphics2DDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
@@ -124,16 +118,17 @@ open class Graphics2DPainter(
     val metrics = graphics2D.getFontMetrics(resolvedFont)
     val resolvedY = (y * zoomPercentage / (PRECISION * 100) + metrics.ascent)
 
-    val colorAlpha = (resolvedColor ushr 24) and 0xFF
-    val finalAlpha = (colorAlpha * currentOpacity) / 255
-    resolvedColor = (finalAlpha shl 24) or (resolvedColor and 0x00FFFFFF)
-
-    graphics2D.color = Color(resolvedColor, true)
-
     graphics2D.drawString(text, x * zoomPercentage / (PRECISION * 100), resolvedY)
   }
 
   override fun underlineText(text: String, x: Int, y: Int, fontName: String?, bold: Boolean?, italic: Boolean?, color: Int?, zoomPercentage: Int) {
+    var resolvedColor = color
+    if (resolvedColor == null) {
+      resolvedColor = textColor
+    }
+    resolvedColor = graphics2DDevice.resolveColor(resolvedColor, currentOpacity);
+    graphics2D.color = Color(resolvedColor, true)
+
     var resolvedFontName = fontName
     if (resolvedFontName == null) {
       resolvedFontName = textFontName
@@ -145,13 +140,6 @@ open class Graphics2DPainter(
     var resolvedFontItalic = italic
     if (resolvedFontItalic == null) {
       resolvedFontItalic = textItalic
-    }
-    var resolvedColor = color
-    if (resolvedColor == null) {
-      resolvedColor = textColor
-    }
-    if (resolvedColor == null) {
-      resolvedColor = PRIMARY_TEXT_COLOR
     }
     val resolvedFont = graphics2DDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
     graphics2D.font = resolvedFont

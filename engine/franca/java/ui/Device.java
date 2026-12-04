@@ -1,7 +1,6 @@
 package franca.java.ui;
 
 import franca.java.ui.animations.Animation;
-import franca.java.ui.views.typography.TextStyle;
 
 /**
  * Device manages all animations.
@@ -11,6 +10,14 @@ import franca.java.ui.views.typography.TextStyle;
  */
 
 public class Device {
+
+  public static final int PRIMARY_BACKGROUND_COLOR = 1;
+  public static final int SECONDARY_BACKGROUND_COLOR = 2;
+  public static final int TERTIARY_BACKGROUND_COLOR = 3;
+
+  public static final int PRIMARY_TEXT_COLOR = 4;
+  public static final int SECONDARY_TEXT_COLOR = 5;
+  public static final int TERTIARY_TEXT_COLOR = 6;
 
   public Router router = null;
 
