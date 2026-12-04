@@ -68,13 +68,11 @@ class SkiaPainter(
     val paint = Paint()
     paint.mode = PaintMode.FILL
 
-    val withOpacity = ((color shr 24) and 0xFF) != 0
-    val finalColor = if (withOpacity) {
-      color
-    } else {
-      (currentOpacity shl 24) or (color and 0x00FFFFFF)
-    }
-    paint.color = finalColor
+    val colorAlpha = (color ushr 24) and 0xFF
+    val finalAlpha = (colorAlpha * currentOpacity) / 255
+    val resolvedColor = (finalAlpha shl 24) or (color and 0x00FFFFFF)
+
+    paint.color = resolvedColor
     paint.isAntiAlias = true
 
     canvas.drawCircle(px, py, pr, paint)
@@ -103,12 +101,10 @@ class SkiaPainter(
 
     val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
 
-    val withOpacity = ((resolvedColor shr 24) and 0xFF) != 0
-    resolvedColor = if (withOpacity) {
-      resolvedColor
-    } else {
-      (currentOpacity shl 24) or (resolvedColor and 0x00FFFFFF)
-    }
+    val colorAlpha = (resolvedColor ushr 24) and 0xFF
+    val finalAlpha = (colorAlpha * currentOpacity) / 255
+    resolvedColor = (finalAlpha shl 24) or (resolvedColor and 0x00FFFFFF)
+
     val textPaint = Paint().apply {
       this.color = resolvedColor
       isAntiAlias = true
@@ -141,12 +137,10 @@ class SkiaPainter(
 
     val font = skiaDevice.resolveFont(resolvedFontName, resolvedFontBold, resolvedFontItalic, zoomPercentage)
 
-    val withOpacity = ((resolvedColor shr 24) and 0xFF) != 0
-    resolvedColor = if (withOpacity) {
-      resolvedColor
-    } else {
-      (currentOpacity shl 24) or (resolvedColor and 0x00FFFFFF)
-    }
+    val colorAlpha = (resolvedColor ushr 24) and 0xFF
+    val finalAlpha = (colorAlpha * currentOpacity) / 255
+    resolvedColor = (finalAlpha shl 24) or (resolvedColor and 0x00FFFFFF)
+
     val textPaint = Paint().apply {
       this.color = resolvedColor
       isAntiAlias = true

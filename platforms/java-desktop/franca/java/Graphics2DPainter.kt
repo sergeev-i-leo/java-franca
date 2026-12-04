@@ -69,13 +69,11 @@ open class Graphics2DPainter(
   }
 
   override fun paintLine(x0: Int, y0: Int, x1: Int, y1: Int, color: Int) {
-    val withOpacity = ((color shr 24) and 0xFF) != 0
-    val finalColor = if (withOpacity) {
-      color
-    } else {
-      (currentOpacity shl 24) or (color and 0x00FFFFFF)
-    }
-    graphics2D.color = Color(finalColor, true)
+    val colorAlpha = (color ushr 24) and 0xFF
+    val finalAlpha = (colorAlpha * currentOpacity) / 255
+    val resolvedColor = (finalAlpha shl 24) or (color and 0x00FFFFFF)
+
+    graphics2D.color = Color(resolvedColor, true)
 
     val painterX0 = (x0.toFloat() / PRECISION.toFloat()).toInt()
     val painterY0 = (y0.toFloat() / PRECISION.toFloat()).toInt()
@@ -87,13 +85,11 @@ open class Graphics2DPainter(
   }
 
   override fun fillCircle(x: Int, y: Int, radius: Int, color: Int) {
-    val withOpacity = ((color shr 24) and 0xFF) != 0
-    val finalColor = if (withOpacity) {
-      color
-    } else {
-      (currentOpacity shl 24) or (color and 0x00FFFFFF)
-    }
-    graphics2D.color = Color(finalColor, true)
+    val colorAlpha = (color ushr 24) and 0xFF
+    val finalAlpha = (colorAlpha * currentOpacity) / 255
+    val resolvedColor = (finalAlpha shl 24) or (color and 0x00FFFFFF)
+
+    graphics2D.color = Color(resolvedColor, true)
 
     val px = (x.toFloat() / PRECISION.toFloat()).toInt()
     val py = (y.toFloat() / PRECISION.toFloat()).toInt()
@@ -128,12 +124,10 @@ open class Graphics2DPainter(
     val metrics = graphics2D.getFontMetrics(resolvedFont)
     val resolvedY = (y * zoomPercentage / (PRECISION * 100) + metrics.ascent)
 
-    val withOpacity = ((resolvedColor shr 24) and 0xFF) != 0
-    resolvedColor = if (withOpacity) {
-      resolvedColor
-    } else {
-      (currentOpacity shl 24) or (resolvedColor and 0x00FFFFFF)
-    }
+    val colorAlpha = (resolvedColor ushr 24) and 0xFF
+    val finalAlpha = (colorAlpha * currentOpacity) / 255
+    resolvedColor = (finalAlpha shl 24) or (resolvedColor and 0x00FFFFFF)
+
     graphics2D.color = Color(resolvedColor, true)
 
     graphics2D.drawString(text, x * zoomPercentage / (PRECISION * 100), resolvedY)
@@ -164,12 +158,10 @@ open class Graphics2DPainter(
     val metrics = graphics2D.getFontMetrics(resolvedFont)
     val resolvedY = (y * zoomPercentage / (PRECISION * 100) + metrics.ascent)
 
-    val withOpacity = ((resolvedColor shr 24) and 0xFF) != 0
-    resolvedColor = if (withOpacity) {
-      resolvedColor
-    } else {
-      (currentOpacity shl 24) or (resolvedColor and 0x00FFFFFF)
-    }
+    val colorAlpha = (resolvedColor ushr 24) and 0xFF
+    val finalAlpha = (colorAlpha * currentOpacity) / 255
+    resolvedColor = (finalAlpha shl 24) or (resolvedColor and 0x00FFFFFF)
+
     graphics2D.color = Color(resolvedColor, true)
     val textWidth = metrics.stringWidth(text)
     val startX = x * zoomPercentage / (PRECISION * 100)
