@@ -126,7 +126,7 @@ open class Graphics2DPainter(
     if (resolvedColor == null) {
       resolvedColor = textColor
     }
-    resolvedColor = graphics2DDevice.resolveColor(resolvedColor, currentOpacity);
+    resolvedColor = graphics2DDevice.resolveColor(resolvedColor, currentOpacity)
     graphics2D.color = Color(resolvedColor, true)
 
     var resolvedFontName = fontName

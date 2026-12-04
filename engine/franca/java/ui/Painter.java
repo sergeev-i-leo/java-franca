@@ -20,6 +20,10 @@ public class Painter {
     return currentOpacity;
   }
 
+  public int getCurrentOpacity() {
+    return currentOpacity;
+  }
+
   public void setCurrentTextStyle(TextStyle textStyle) {
     if (textStyle == null) {
       return;
@@ -48,6 +52,7 @@ public class Painter {
   }
 
   public void paintText(String text, int x, int y, String fontName, Boolean bold, Boolean italic, Integer color, int zoomPercentage) {
+
   }
 
   public void underlineText(String text, int x, int y, String fontName, Boolean bold, Boolean italic, Integer color, int zoomPercentage) {

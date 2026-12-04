@@ -56,29 +56,19 @@ open class SkiaDevice() : Device() {
     if (resolvedColor == null) {
       resolvedColor = PRIMARY_TEXT_COLOR
     }
-    when (resolvedColor) {
-      PRIMARY_BACKGROUND_COLOR -> {
-        resolvedColor = 0xFFFFFF
-      }
-      SECONDARY_BACKGROUND_COLOR -> {
-        resolvedColor = 0xFFFFFF
-      }
-      TERTIARY_BACKGROUND_COLOR -> {
-        resolvedColor = 0xFFFFFF
-      }
-      PRIMARY_TEXT_COLOR -> {
-        resolvedColor = 0
-      }
-      SECONDARY_TEXT_COLOR -> {
-        resolvedColor = 0
-      }
-      TERTIARY_TEXT_COLOR -> {
-        resolvedColor = 0
-      }
+    resolvedColor = when (resolvedColor) {
+      PRIMARY_BACKGROUND_COLOR,
+      SECONDARY_BACKGROUND_COLOR,
+      TERTIARY_BACKGROUND_COLOR -> 0xFFFFFF
+
+      PRIMARY_TEXT_COLOR,
+      SECONDARY_TEXT_COLOR,
+      TERTIARY_TEXT_COLOR -> 0x000000
+
+      else -> resolvedColor and 0x00FFFFFF
     }
-    val colorAlpha = (resolvedColor ushr 24) and 0xFF
-    val finalAlpha = (colorAlpha * currentOpacity) / 255
-    return (finalAlpha shl 24) or (resolvedColor and 0x00FFFFFF)
+
+    return (currentOpacity.coerceIn(0, 255) shl 24) or (resolvedColor and 0x00FFFFFF)
   }
 
   open fun resolveFont(fontName: String?, bold: Boolean?, italic: Boolean?, zoomPercentage: Int): Font {
