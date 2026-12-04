@@ -277,6 +277,9 @@ public class TextView extends View {
     }
 
     lettersView.letters = bufferedString.getString();
+    if (lettersView.width % Painter.PRECISION != 0) {
+      lettersView.width += Painter.PRECISION;
+    }
     return lettersView.width;
   }
 
