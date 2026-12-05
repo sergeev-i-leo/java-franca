@@ -4,7 +4,7 @@ import franca.java.ui.Device;
 
 public class Animation {
 
-  public Device device = null;
+  public Device device;
 
   public int initialValue;
   public int currentValue;
