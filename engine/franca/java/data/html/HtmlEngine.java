@@ -23,20 +23,6 @@ public class HtmlEngine extends Parser {
 
   private Block bodyBlock = null;
 
-  public static boolean isSelfClosingHtmlTag(String tagName) {
-    switch (tagName) {
-      case "area":
-      case "img":
-      case "input":
-      case "hr":
-      case "link":
-      case "meta":
-        return true;
-      default:
-        return false;
-    }
-  }
-
   public Block parse(String input) {
     this.input = input;
     inputPosition = 0;

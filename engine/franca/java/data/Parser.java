@@ -13,6 +13,20 @@ public class Parser {
   public Integer integerLiteral = null;
   public Double doubleLiteral = null;
 
+  public static boolean isSelfClosingHtmlTag(String tagName) {
+    switch (tagName) {
+      case "area":
+      case "img":
+      case "input":
+      case "hr":
+      case "link":
+      case "meta":
+        return true;
+      default:
+        return false;
+    }
+  }
+
   public String parseLiteral() {
     if (input.startsWith("false", inputPosition)) {
       booleanLiteral = false;
