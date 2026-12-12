@@ -10,7 +10,7 @@ public class ListItemBlock extends Block {
   @Override
   public void fillJsonObject(JsonObject jsonObject) {
     super.fillJsonObject(jsonObject);
-    jsonObject.putStringValue("type", type);
+    jsonObject.putStringValue("marker", type);
   }
 
   @Override

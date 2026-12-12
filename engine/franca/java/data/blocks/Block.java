@@ -25,22 +25,18 @@ public class Block {
   private ArrayList<Block> innerBlocks = null;
 
   public void fillJsonObject(JsonObject jsonObject) {
-    jsonObject.putStringValue("dataBlock", getDataBlock());
+    jsonObject.putStringValue("block-type", getDataBlock());
     JsonArray classesJsonArray = this.classesJsonArray.createCopy().asJsonArray();
     if ((classesJsonArray != null) && (classesJsonArray.isNotEmpty())) {
-      jsonObject.put("classesJsonArray", classesJsonArray);
+      jsonObject.put("classes", classesJsonArray);
     }
     JsonArray attributesJsonArray = this.attributesJsonArray.createCopy().asJsonArray();
     if ((attributesJsonArray != null) && (attributesJsonArray.isNotEmpty())) {
-      jsonObject.put("attributesJsonArray", attributesJsonArray);
+      jsonObject.put("attributes", attributesJsonArray);
     }
     JsonObject styleJsonObject = this.styleJsonObject.createCopy().asJsonObject();
     if ((styleJsonObject != null) && (styleJsonObject.isNotEmpty())) {
-      jsonObject.put("styleJsonObject", styleJsonObject);
-    }
-    JsonObject flavouredStyleJsonObject = this.flavouredStyleJsonObject.createCopy().asJsonObject();
-    if ((flavouredStyleJsonObject != null) && (flavouredStyleJsonObject.isNotEmpty())) {
-      jsonObject.put("flavouredStyleJsonObject", flavouredStyleJsonObject);
+      jsonObject.put("style", styleJsonObject);
     }
     if (innerBlocks == null) {
       return;
@@ -49,7 +45,7 @@ public class Block {
       return;
     }
     JsonArray jsonArray = new JsonArray();
-    jsonObject.put("innerBlocks", jsonArray);
+    jsonObject.put("blocks", jsonArray);
     addInnerBlocksToJsonArray(jsonArray);
   }
 

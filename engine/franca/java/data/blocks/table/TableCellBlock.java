@@ -15,7 +15,7 @@ public class TableCellBlock extends Block {
   @Override
   public void fillJsonObject(JsonObject jsonObject) {
     super.fillJsonObject(jsonObject);
-    jsonObject.putBooleanValue("isHeaderCellBlock", isHeaderCellBlock);
+    jsonObject.putBooleanValue("in-header", isHeaderCellBlock);
   }
 
   @Override

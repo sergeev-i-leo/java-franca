@@ -15,7 +15,7 @@ public class ListBlock extends Block {
   @Override
   public void fillJsonObject(JsonObject jsonObject) {
     super.fillJsonObject(jsonObject);
-    jsonObject.putBooleanValue("isOrdered", isOrdered);
+    jsonObject.putBooleanValue("is-ordered", isOrdered);
   }
 
   @Override
